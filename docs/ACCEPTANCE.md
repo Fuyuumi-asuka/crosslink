@@ -22,4 +22,4 @@ Windows 二进制的行为以真机验收为准，不以交叉编译或单元测
 
 同为 macOS ↔ Windows 双平台实跑：`init`、推送、拉取、三方合并、冲突（退出 5、两侧不动、生成 `.conflict-`）、`log`、`rollback`、回滚后 `sync` 返回 5。Windows 未安装 git 也能完整走完。
 
-> Windows 单元测试目前仍有若干包假定 POSIX 路径与文件权限；CI 的 Windows 测试腿标记为不阻塞，实际行为以上表为准。
+> 注：Windows 单元测试（含 `internal/mdsync/state` 根路径兼容与 `internal/sshd` 端口探测隔离）已全部修复并通过，GitHub Actions 的 `windows-latest` 测试腿现已与 Linux / macOS 一起作为阻塞项运行。

@@ -2,7 +2,7 @@
 
 ## 报告漏洞
 
-请不要公开开 Issue。发邮件到：`SECURITY_EMAIL`（替换为实际地址），或在 GitHub 用私密漏洞报告功能。
+请不要公开开 Issue。请通过 GitHub 仓库的私密漏洞报告功能（`Security → Advisories → Report a vulnerability`）提交。
 
 请包含：影响版本、复现步骤、可能的影响面。
 
