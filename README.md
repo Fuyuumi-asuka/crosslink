@@ -1,11 +1,14 @@
 # crosslink
 
-Two machines, one command apart.
+[![CI](https://github.com/Fuyuumi-asuka/crosslink/actions/workflows/ci.yml/badge.svg)](https://github.com/Fuyuumi-asuka/crosslink/actions/workflows/ci.yml)
+![Go Version](https://img.shields.io/badge/Go-1.24+-00ADD8?logo=go&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-这个仓库包含两个独立命令行工具，专注解决同一件事：**让两台机器安全接通 SSH，并可靠共用同一份 Markdown 笔记**。
+> **Two machines, one command apart.**  
+> 零云端、无中继：三步打通双机 SSH 免密（`sshlink`），三方合并同步你的 Markdown 笔记（`mdsync`）。
 
-- **`sshlink`** — 三条命令打通两台机器的 SSH 免密登录（便携版 sshd 安装、公钥写入、config 维护与自检）
-- **`mdsync`** — 在两台机器之间同步指定的 Markdown 文件，支持内容级三方合并、冲突保护留档与快照回滚
+- **`sshlink`** — 便携版 sshd 安装、专用公钥写入、config 维护与逐项自检
+- **`mdsync`** — 指定 Markdown 文件的内容级三方合并同步，冲突保护留档、支持快照回滚
 
 不需要云盘，不需要中继服务器，不需要登录任何账号。文件只在你指定的两台机器之间经 SSH 端到端加密流动。
 
