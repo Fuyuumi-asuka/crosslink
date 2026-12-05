@@ -1,6 +1,7 @@
 package doctor
 
 import (
+	"runtime"
 	"fmt"
 	"io"
 	"os"
@@ -112,9 +113,9 @@ func checkKey(e *Env) Check {
 		}
 		return Check{Name: "sshlink-key", Status: OK, Reason: path + " " + reason}
 	}
-	if e.GOOS == "windows" {
-		// Windows reports 0666 for any writable file; POSIX modes are not enforceable.
-		return Check{Name: "sshlink-key", Status: OK, Reason: path + " (mode check skipped on Windows)"}
+	if runtime.GOOS == "windows" {
+		// Windows reports 0666 for writable files and cannot express POSIX modes.
+		return Check{Name: "sshlink-key", Status: OK, Reason: path + " exists (POSIX mode check does not apply on Windows)"}
 	}
 	perm := st.Mode().Perm()
 	if perm&0o077 != 0 {
