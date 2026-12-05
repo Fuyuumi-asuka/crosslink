@@ -5,7 +5,6 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -42,9 +41,6 @@ func asMismatch(err error, m *MismatchError) bool {
 }
 
 func TestInstallAbortsOnHashMismatchNoExtract(t *testing.T) {
-	if runtime.GOOS != "windows" {
-		t.Skip("exercises the Windows portable-OpenSSH install path")
-	}
 	dir := t.TempDir()
 	pf := filepath.Join(dir, "Program Files")
 	zipSrc := filepath.Join(dir, "bad.zip")
@@ -57,8 +53,13 @@ func TestInstallAbortsOnHashMismatchNoExtract(t *testing.T) {
 		GOOS:         "windows",
 		ProgramFiles: pf,
 		IsAdmin:      func() bool { return true },
-		Stdout:       &stdout,
-		Stderr:       &stderr,
+		// Stub port 22 closed so hosts with sshd already listening (including
+		// Windows dev machines and CI runners) still exercise the install path.
+		DialTimeout: func(network, addr string, d time.Duration) error {
+			return errors.New("connection refused")
+		},
+		Stdout: &stdout,
+		Stderr: &stderr,
 		Download: func(url, dest string) error {
 			b, err := os.ReadFile(zipSrc)
 			if err != nil {
@@ -67,7 +68,11 @@ func TestInstallAbortsOnHashMismatchNoExtract(t *testing.T) {
 			return os.WriteFile(dest, b, 0o644)
 		},
 		Run: func(name string, args ...string) (string, error) {
-			ran = append(ran, name+" "+strings.Join(args, " "))
+			joined := name + " " + strings.Join(args, " ")
+			ran = append(ran, joined)
+			if strings.Contains(joined, "Get-Service") {
+				return "", errors.New("not installed")
+			}
 			return "", nil
 		},
 	}
@@ -125,16 +130,18 @@ func TestWindowsPathsAndACLCommand(t *testing.T) {
 }
 
 func TestWindowsNoAdminPrintsGuidanceExitHuman(t *testing.T) {
-	if runtime.GOOS != "windows" {
-		t.Skip("exercises the Windows portable-OpenSSH install path")
-	}
 	var stdout, stderr bytes.Buffer
 	e := &Env{
 		GOOS:         "windows",
 		ProgramFiles: `C:\Program Files`,
 		IsAdmin:      func() bool { return false },
-		Stdout:       &stdout,
-		Stderr:       &stderr,
+		// Stub port 22 closed so hosts with sshd already listening still reach
+		// the non-admin elevation guidance branch.
+		DialTimeout: func(network, addr string, d time.Duration) error {
+			return errors.New("connection refused")
+		},
+		Stdout: &stdout,
+		Stderr: &stderr,
 	}
 	err := EnsureServer(e, false)
 	if err == nil {
@@ -157,7 +164,10 @@ func TestDryRunWindowsNoDownload(t *testing.T) {
 	e := &Env{
 		GOOS:    "windows",
 		IsAdmin: func() bool { return true },
-		Stdout:  &stdout,
+		DialTimeout: func(network, addr string, d time.Duration) error {
+			return errors.New("connection refused")
+		},
+		Stdout: &stdout,
 		Download: func(url, dest string) error {
 			called = true
 			return nil

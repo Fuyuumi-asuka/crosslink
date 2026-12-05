@@ -9,10 +9,6 @@ jobs:
   test:
     name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    # Windows unit tests still assume POSIX paths and POSIX file modes in a
-    # few packages. The Windows binaries themselves are covered by real-machine
-    # acceptance (see docs/ACCEPTANCE.md), so this leg reports without blocking.
-    continue-on-error: ${{ matrix.os == 'windows-latest' }}
     strategy:
       fail-fast: false
       matrix:

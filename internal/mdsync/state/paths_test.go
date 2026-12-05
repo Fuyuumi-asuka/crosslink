@@ -75,4 +75,16 @@ func TestRelPathInsideWorkspace(t *testing.T) {
 	if got != "notes/MEMORY.md" {
 		t.Fatalf("got %q", got)
 	}
+	if rel := RelPath(ws, "notes/MEMORY.md"); rel != "notes/MEMORY.md" {
+		t.Fatalf("relative input: got %q", rel)
+	}
+	if out := RelPath(ws, "/workspace/other/MEMORY.md"); out != "/workspace/other/MEMORY.md" {
+		t.Fatalf("outside workspace: got %q", out)
+	}
+	// Exercise native platform TempDir paths (including Windows drive letters).
+	nativeWS := t.TempDir()
+	nativeFile := filepath.Join(nativeWS, "notes", "MEMORY.md")
+	if got := RelPath(nativeWS, nativeFile); got != "notes/MEMORY.md" {
+		t.Fatalf("native workspace path: got %q", got)
+	}
 }

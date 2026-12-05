@@ -37,12 +37,24 @@ func ConflictsDir(workspace string) string { return filepath.Join(Dir(workspace)
 // DirtyDir is .mdsync/dirty-rollback.
 func DirtyDir(workspace string) string { return filepath.Join(Dir(workspace), "dirty-rollback") }
 
+// isAbsOrRooted reports whether p is an absolute path or a rooted path starting
+// with "/" or "\". On Windows, filepath.IsAbs("/tmp/ws/a") is false because a
+// leading separator without a drive letter is drive-relative rather than
+// volume-qualified; treating it as rooted prevents RelPath from prepending
+// workspace a second time.
+func isAbsOrRooted(p string) bool {
+	if filepath.IsAbs(p) {
+		return true
+	}
+	return strings.HasPrefix(p, "/") || strings.HasPrefix(p, "\\")
+}
+
 // RelPath returns a slash-separated path for naming base/conflict/dirty files.
 // If localPath is inside workspace, it is relative to the workspace; otherwise
 // the cleaned local path is used.
 func RelPath(workspace, localPath string) string {
 	abs := localPath
-	if !filepath.IsAbs(abs) {
+	if !isAbsOrRooted(abs) {
 		abs = filepath.Join(workspace, localPath)
 	}
 	abs = filepath.Clean(abs)
