@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -41,6 +42,9 @@ func asMismatch(err error, m *MismatchError) bool {
 }
 
 func TestInstallAbortsOnHashMismatchNoExtract(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("exercises the Windows portable-OpenSSH install path")
+	}
 	dir := t.TempDir()
 	pf := filepath.Join(dir, "Program Files")
 	zipSrc := filepath.Join(dir, "bad.zip")
@@ -121,6 +125,9 @@ func TestWindowsPathsAndACLCommand(t *testing.T) {
 }
 
 func TestWindowsNoAdminPrintsGuidanceExitHuman(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("exercises the Windows portable-OpenSSH install path")
+	}
 	var stdout, stderr bytes.Buffer
 	e := &Env{
 		GOOS:         "windows",

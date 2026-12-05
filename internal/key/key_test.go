@@ -4,11 +4,15 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
 
 func TestGenerateAndLoad(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("POSIX file mode is not enforceable on Windows")
+	}
 	dir := t.TempDir()
 	k, err := Generate()
 	if err != nil {

@@ -112,6 +112,10 @@ func checkKey(e *Env) Check {
 		}
 		return Check{Name: "sshlink-key", Status: OK, Reason: path + " " + reason}
 	}
+	if e.GOOS == "windows" {
+		// Windows reports 0666 for any writable file; POSIX modes are not enforceable.
+		return Check{Name: "sshlink-key", Status: OK, Reason: path + " (mode check skipped on Windows)"}
+	}
 	perm := st.Mode().Perm()
 	if perm&0o077 != 0 {
 		return Check{Name: "sshlink-key", Status: Fail, Reason: fmt.Sprintf("%s mode is %04o, want 0600. Next: chmod 600 %s", path, perm, path)}
