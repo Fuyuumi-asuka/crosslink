@@ -34,7 +34,8 @@ jobs:
           set -eux
           for target in darwin/arm64 darwin/amd64 windows/amd64 linux/amd64; do
             os=${target%/*}; arch=${target#*/}
-            for cmd in sshlink mdsync; do
-              GOOS=$os GOARCH=$arch go build -trimpath -ldflags "-s -w" -o "dist/${cmd}-${os}-${arch}" "./cmd/${cmd}"
+            for dir in cmd/*/; do
+              cmd=$(basename "$dir")
+              GOOS=$os GOARCH=$arch go build -trimpath -ldflags "-s -w" -o "dist/${cmd}-${os}-${arch}" "./${dir}"
             done
           done
