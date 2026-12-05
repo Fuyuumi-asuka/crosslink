@@ -1,0 +1,52 @@
+name: Bug 报告
+description: 行为与预期不符
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先确认：是否已用最新 Release？问题能否用极少步骤复现？
+  - type: dropdown
+    id: tool
+    attributes:
+      label: 涉及工具
+      options: [mdsync, sshlink, 两者都涉及]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: 运行 `mdsync --version` 或 `sshlink --version` 的输出
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: 平台
+      placeholder: macOS 15.2 arm64 / Windows 11 26200 / Ubuntu 24.04
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. mdsync init ...
+        2. mdsync sync
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际输出
+      description: 贴命令与真实输出，含退出码（`echo $?`）
+  - type: checkboxes
+    id: sensitive
+    attributes:
+      label: 隐私确认
+      options:
+        - label: 我已确认贴出的内容不含真实笔记、密钥或凭据
+          required: true
